@@ -1,6 +1,17 @@
-import { SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import CategoryCard from '@/components/CategoryCard';
+import { categories, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  // Controlled input state: TextInput reads `value` from `searchQuery` and updates it via `onChangeText`.
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const handleCategoryPress = (category: Category) => {
+    Alert.alert('Category selected', category.name);
+  };
+
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
@@ -19,13 +30,30 @@ export default function HomeScreen() {
             style={styles.searchInput}
             placeholder="Search notebooks, snacks, bottles..."
             placeholderTextColor="#8A9BB0"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
           />
+          {searchQuery.length > 0 && (
+            <Pressable onPress={() => setSearchQuery('')} style={styles.clearButton} accessibilityLabel="Clear search">
+              <Text style={styles.clearText}>✕</Text>
+            </Pressable>
+          )}
         </View>
+
+        {searchQuery.trim() !== '' && (
+          <Text style={styles.preview}>Searching for: {searchQuery.trim()}</Text>
+        )}
 
         <Text style={styles.sectionTitle}>Shop by Category</Text>
         <Text style={styles.sectionIntro}>
           Everything a student needs, from lecture hall to hostel room. Pick a category to start browsing.
         </Text>
+
+        <View style={styles.grid}>
+          {categories.map((category) => (
+            <CategoryCard key={category.id} category={category} onPress={handleCategoryPress} />
+          ))}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -48,6 +76,10 @@ const styles = StyleSheet.create({
     borderColor: '#D3DCE8',
   },
   searchInput: { flex: 1, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: '#102A43' },
+  clearButton: { paddingHorizontal: 14, paddingVertical: 12 },
+  clearText: { fontSize: 16, color: '#52667A' },
+  preview: { marginTop: 10, fontSize: 14, color: '#1B4965', fontWeight: '600' },
   sectionTitle: { marginTop: 20, fontSize: 20, fontWeight: '700', color: '#102A43' },
   sectionIntro: { marginTop: 4, marginBottom: 14, fontSize: 14, lineHeight: 20, color: '#52667A' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
 });
