@@ -1,15 +1,62 @@
 # CampusStore
 
-A campus-essentials browsing app built with Expo, React Native, TypeScript, and Expo Router.
+A campus-essentials browsing app (Expo + React Native + TypeScript + Expo Router) backed by local mock data. Browsing only: no checkout, cart, auth, or persistence. `ADD` shows a product-specific alert.
 
-## Run Steps
+## Run steps
 
 1. Install dependencies:
    ```bash
    npm install
    ```
-2. Start the Expo development server:
+2. Start Expo:
    ```bash
    npx expo start
    ```
-3. Open on Expo Go (Android/iOS) or press `w` for web.
+
+## Navigation flow
+
+Root Stack → `(tabs)` (Home, Explore) and `category/[id]` pushed from Home via `router.push({ pathname: '/category/[id]', params: { id: category.id } })`.
+
+## Folder tree
+
+```
+campusstore-mobile/
+  src/
+    app/
+      _layout.tsx
+      (tabs)/
+        _layout.tsx
+        index.tsx
+        explore.tsx
+      category/
+        [id].tsx
+    components/
+      CategoryCard.tsx
+      ProductCard.tsx
+    data/
+      categories.ts
+      products.ts
+```
+
+## TypeScript models
+
+```ts
+type Category = { id: string; name: string; image: string };
+type Product = { id: string; categoryId: string; name: string; price: number; quantity: string; image: string };
+```
+
+## Test scenarios
+
+| # | Scenario | Expected |
+|---|----------|----------|
+| 1 | Open Home | Header, search bar, 6 category cards render |
+| 2 | Type in search & tap clear | Shows `Searching for: ...` preview; clear button resets input |
+| 3 | Tap categories 1–5 | Opens `/category/[id]` with 2-column FlatList & count |
+| 4 | Tap category 6 (`Coming Soon`) | Renders empty state (`Nothing stocked yet`) |
+| 5 | Navigate to `/category/999` | Renders `Category not found` view (distinct from empty) |
+| 6 | Tap `ADD` on any product | Shows `Alert` naming that product |
+| 7 | Tap Back & switch tabs | Returns to Home; Home/Explore tabs work |
+
+## Screenshots
+
+Store captured device screenshots under `docs/`.
