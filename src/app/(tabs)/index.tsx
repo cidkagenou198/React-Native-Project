@@ -1,15 +1,18 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import CategoryCard from '@/components/CategoryCard';
 import { categories, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  const router = useRouter();
   // Controlled input state: TextInput reads `value` from `searchQuery` and updates it via `onChangeText`.
   const [searchQuery, setSearchQuery] = useState('');
 
+  // Typed press callback navigates to the single dynamic category route `/category/[id]`.
   const handleCategoryPress = (category: Category) => {
-    Alert.alert('Category selected', category.name);
+    router.push({ pathname: '/category/[id]', params: { id: category.id } });
   };
 
   return (
