@@ -61,6 +61,11 @@ type Product = { id: string; categoryId: string; name: string; price: number; qu
 
 `category (1) ──< products (many)` via `products.category_id → category.id` with `ON DELETE RESTRICT` (a category that still has products cannot be deleted). `price` is `numeric(10,2)` with `CHECK (price >= 0)`; `quantity` is text (pack sizes like "500 ml"). Extra columns: `stock` (default 0, `>= 0`), `is_available` (default true). RLS is enabled on both tables in `database/schema.sql`.
 
+## Seed data and SQL queries
+
+- `database/seed.sql` inserts 5 categories (`Stationery`, `Snacks`, `Study Gear`, `Bottles`, `Room Essentials`) and 17 products (4 + 3 + 3 + 3 + 4), resolving `category_id` dynamically by category name via a `JOIN` (never hardcoded IDs) and using temporary `picsum.photos` placeholder images.
+- `database/queries.sql` covers 7 verification queries: listing all rows, filtering by category name, `ILIKE '%bottle%'` partial name match, `price < 100` and ascending price sort, inner `JOIN` with category names, `LEFT JOIN` counts per category, and a targeted `UPDATE` with `WHERE` verification.
+
 ## Screenshots
 
 Store captured device screenshots under `docs/`.
