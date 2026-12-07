@@ -57,6 +57,10 @@ type Product = { id: string; categoryId: string; name: string; price: number; qu
 | 6 | Tap `ADD` on any product | Shows `Alert` naming that product |
 | 7 | Tap Back & switch tabs | Returns to Home; Home/Explore tabs work |
 
+## Schema relationship (one-to-many)
+
+`category (1) ──< products (many)` via `products.category_id → category.id` with `ON DELETE RESTRICT` (a category that still has products cannot be deleted). `price` is `numeric(10,2)` with `CHECK (price >= 0)`; `quantity` is text (pack sizes like "500 ml"). Extra columns: `stock` (default 0, `>= 0`), `is_available` (default true). RLS is enabled on both tables in `database/schema.sql`.
+
 ## Screenshots
 
 Store captured device screenshots under `docs/`.
