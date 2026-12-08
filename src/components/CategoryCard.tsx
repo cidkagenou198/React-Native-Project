@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { Category } from '@/data/categories';
+import type { Category } from '@/types/category';
 
-// Typed callback prop: parent decides what happens when a category card is tapped.
 type Props = {
   category: Category;
   onPress: (category: Category) => void;

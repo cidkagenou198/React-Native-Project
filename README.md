@@ -73,6 +73,10 @@ type Product = { id: string; categoryId: string; name: string; price: number; qu
 - **RLS policies**: `SELECT` on `category` uses `using (true)`; `SELECT` on `products` uses `using (is_available = true)`. No `INSERT`, `UPDATE`, or `DELETE` policies exist, so guest write requests (e.g., Postman `PATCH`) are denied.
 - A redacted Postman collection for verifying read endpoints and denied writes lives in `docs/campusstore.postman_collection.json`.
 
+## Live categories (A9 note)
+
+Home fetches categories from Supabase (`from('category').select('id, name, image')`) using `utils/supabase.ts` (`EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY`, copy `.env.example` to `.env`). `CategoryScreen` still reads from local `src/data/*` (aligned with seeded IDs `1`–`5`) until A10 migrates products.
+
 ## Screenshots
 
 Store captured device screenshots under `docs/`.
