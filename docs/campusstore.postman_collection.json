@@ -1,0 +1,207 @@
+{
+    "variable":  [
+                     {
+                         "key":  "base_url",
+                         "value":  "https://YOUR-PROJECT.supabase.co"
+                     },
+                     {
+                         "key":  "publishable_key",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "category_id",
+                         "value":  "1"
+                     },
+                     {
+                         "key":  "product_id",
+                         "value":  "1"
+                     }
+                 ],
+    "info":  {
+                 "name":  "CampusStore Data API (guest key)",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "item":  [
+                 {
+                     "name":  "GET all categories",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  {
+                                                 "query":  [
+                                                               {
+                                                                   "key":  "select",
+                                                                   "value":  "*"
+                                                               }
+                                                           ],
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "raw":  "{{base_url}}/rest/v1/category?select=*",
+                                                 "path":  [
+                                                              "rest",
+                                                              "v1",
+                                                              "category"
+                                                          ]
+                                             },
+                                     "header":  [
+                                                    {
+                                                        "key":  "apikey",
+                                                        "value":  "{{publishable_key}}"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 }
+                 },
+                 {
+                     "name":  "GET all products",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  {
+                                                 "query":  [
+                                                               {
+                                                                   "key":  "select",
+                                                                   "value":  "*"
+                                                               }
+                                                           ],
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "raw":  "{{base_url}}/rest/v1/products?select=*",
+                                                 "path":  [
+                                                              "rest",
+                                                              "v1",
+                                                              "products"
+                                                          ]
+                                             },
+                                     "header":  [
+                                                    {
+                                                        "key":  "apikey",
+                                                        "value":  "{{publishable_key}}"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 }
+                 },
+                 {
+                     "name":  "GET products by category",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  {
+                                                 "query":  [
+                                                               {
+                                                                   "key":  "select",
+                                                                   "value":  "*"
+                                                               },
+                                                               {
+                                                                   "key":  "category_id",
+                                                                   "value":  "eq.{{category_id}}"
+                                                               }
+                                                           ],
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "raw":  "{{base_url}}/rest/v1/products?select=*\u0026category_id=eq.{{category_id}}",
+                                                 "path":  [
+                                                              "rest",
+                                                              "v1",
+                                                              "products"
+                                                          ]
+                                             },
+                                     "header":  [
+                                                    {
+                                                        "key":  "apikey",
+                                                        "value":  "{{publishable_key}}"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 }
+                 },
+                 {
+                     "name":  "GET products under 100, cheapest first",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  {
+                                                 "query":  [
+                                                               {
+                                                                   "key":  "select",
+                                                                   "value":  "*"
+                                                               },
+                                                               {
+                                                                   "key":  "price",
+                                                                   "value":  "lt.100"
+                                                               },
+                                                               {
+                                                                   "key":  "order",
+                                                                   "value":  "price.asc"
+                                                               }
+                                                           ],
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "raw":  "{{base_url}}/rest/v1/products?select=*\u0026price=lt.100\u0026order=price.asc",
+                                                 "path":  [
+                                                              "rest",
+                                                              "v1",
+                                                              "products"
+                                                          ]
+                                             },
+                                     "header":  [
+                                                    {
+                                                        "key":  "apikey",
+                                                        "value":  "{{publishable_key}}"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 }
+                 },
+                 {
+                     "name":  "PATCH price (must be DENIED)",
+                     "request":  {
+                                     "body":  {
+                                                  "raw":  "{\"price\": 60}",
+                                                  "mode":  "raw"
+                                              },
+                                     "method":  "PATCH",
+                                     "url":  {
+                                                 "query":  [
+                                                               {
+                                                                   "key":  "id",
+                                                                   "value":  "eq.{{product_id}}"
+                                                               }
+                                                           ],
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "raw":  "{{base_url}}/rest/v1/products?id=eq.{{product_id}}",
+                                                 "path":  [
+                                                              "rest",
+                                                              "v1",
+                                                              "products"
+                                                          ]
+                                             },
+                                     "header":  [
+                                                    {
+                                                        "key":  "apikey",
+                                                        "value":  "{{publishable_key}}"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 }
+                 }
+             ]
+}

@@ -66,6 +66,13 @@ type Product = { id: string; categoryId: string; name: string; price: number; qu
 - `database/seed.sql` inserts 5 categories (`Stationery`, `Snacks`, `Study Gear`, `Bottles`, `Room Essentials`) and 17 products (4 + 3 + 3 + 3 + 4), resolving `category_id` dynamically by category name via a `JOIN` (never hardcoded IDs) and using temporary `picsum.photos` placeholder images.
 - `database/queries.sql` covers 7 verification queries: listing all rows, filtering by category name, `ILIKE '%bottle%'` partial name match, `price < 100` and ascending price sort, inner `JOIN` with category names, `LEFT JOIN` counts per category, and a targeted `UPDATE` with `WHERE` verification.
 
+## Security model
+
+- **Exposure**: `public.category` and `public.products` are exposed through the Supabase Data API.
+- **Grants**: `database/permissions.sql` revokes all privileges from `anon` and `authenticated`, then grants `SELECT` only on both tables.
+- **RLS policies**: `SELECT` on `category` uses `using (true)`; `SELECT` on `products` uses `using (is_available = true)`. No `INSERT`, `UPDATE`, or `DELETE` policies exist, so guest write requests (e.g., Postman `PATCH`) are denied.
+- A redacted Postman collection for verifying read endpoints and denied writes lives in `docs/campusstore.postman_collection.json`.
+
 ## Screenshots
 
 Store captured device screenshots under `docs/`.
