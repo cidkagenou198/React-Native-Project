@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { Product } from '@/data/products';
+import type { Product } from '@/types/product';
 
-// Typed callback prop: passes the tapped product back to the parent screen.
 type Props = {
   product: Product;
   onAdd: (product: Product) => void;

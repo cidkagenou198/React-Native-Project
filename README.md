@@ -1,82 +1,62 @@
 # CampusStore
 
-A campus-essentials browsing app (Expo + React Native + TypeScript + Expo Router) backed by local mock data. Browsing only: no checkout, cart, auth, or persistence. `ADD` shows a product-specific alert.
+A mobile campus-essentials browsing app (Expo + React Native + TypeScript + Expo Router) backed by a read-only Supabase/PostgreSQL catalogue. Browsing only: no checkout, cart, auth or persistence. ADD shows a product-specific placeholder alert.
 
-## Run steps
+## Setup
+1. Create your **own** Supabase development project.
+2. In the SQL Editor run, in order: `database/schema.sql`, `database/seed.sql`, `database/permissions.sql` (each once). `database/queries.sql` holds the exercises.
+3. `copy .env.example .env` and fill in **Project URL** and **publishable key** (never the database password or secret/service-role key).
+4. `npm install` then `npx expo start`.
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Start Expo:
-   ```bash
-   npx expo start
-   ```
-
-## Navigation flow
-
-Root Stack → `(tabs)` (Home, Explore) and `category/[id]` pushed from Home via `router.push({ pathname: '/category/[id]', params: { id: category.id } })`.
-
-## Folder tree
-
+## Architecture
+```
+Expo Router screens ──(supabase-js, publishable key)──> Supabase Data API ──> PostgreSQL (RLS + grants)
+```
 ```
 campusstore-mobile/
-  src/
-    app/
-      _layout.tsx
-      (tabs)/
-        _layout.tsx
-        index.tsx
-        explore.tsx
-      category/
-        [id].tsx
-    components/
-      CategoryCard.tsx
-      ProductCard.tsx
-    data/
-      categories.ts
-      products.ts
+  database/ schema.sql seed.sql queries.sql permissions.sql
+  utils/supabase.ts
+  src/app/ _layout.tsx  (tabs)/{_layout,index,explore}.tsx  category/[id].tsx
+  src/components/ CategoryCard.tsx ProductCard.tsx
+  src/types/ category.ts product.ts
+  .env.example  .gitignore
 ```
-
-## TypeScript models
-
-```ts
-type Category = { id: string; name: string; image: string };
-type Product = { id: string; categoryId: string; name: string; price: number; quantity: string; image: string };
-```
-
-## Test scenarios
-
-| # | Scenario | Expected |
-|---|----------|----------|
-| 1 | Open Home | Header, search bar, 6 category cards render |
-| 2 | Type in search & tap clear | Shows `Searching for: ...` preview; clear button resets input |
-| 3 | Tap categories 1–5 | Opens `/category/[id]` with 2-column FlatList & count |
-| 4 | Tap category 6 (`Coming Soon`) | Renders empty state (`Nothing stocked yet`) |
-| 5 | Navigate to `/category/999` | Renders `Category not found` view (distinct from empty) |
-| 6 | Tap `ADD` on any product | Shows `Alert` naming that product |
-| 7 | Tap Back & switch tabs | Returns to Home; Home/Explore tabs work |
+Navigation: Root Stack → `(tabs)` (Home, Explore) and `category/[id]` pushed from Home with `router.push({ pathname: '/category/[id]', params: { id } })`.
 
 ## Schema relationship (one-to-many)
-
-`category (1) ──< products (many)` via `products.category_id → category.id` with `ON DELETE RESTRICT` (a category that still has products cannot be deleted). `price` is `numeric(10,2)` with `CHECK (price >= 0)`; `quantity` is text (pack sizes like "500 ml"). Extra columns: `stock` (default 0, `>= 0`), `is_available` (default true). RLS is enabled on both tables in `database/schema.sql`.
-
-## Seed data and SQL queries
-
-- `database/seed.sql` inserts 5 categories (`Stationery`, `Snacks`, `Study Gear`, `Bottles`, `Room Essentials`) and 17 products (4 + 3 + 3 + 3 + 4), resolving `category_id` dynamically by category name via a `JOIN` (never hardcoded IDs) and using temporary `picsum.photos` placeholder images.
-- `database/queries.sql` covers 7 verification queries: listing all rows, filtering by category name, `ILIKE '%bottle%'` partial name match, `price < 100` and ascending price sort, inner `JOIN` with category names, `LEFT JOIN` counts per category, and a targeted `UPDATE` with `WHERE` verification.
+`category (1) ──< products (many)` via `products.category_id → category.id` with `ON DELETE RESTRICT` (a category that still has products cannot be deleted). `price` is `numeric` with `CHECK (price >= 0)`; `quantity` is text (pack sizes like "500 ml"). Extra columns: `stock` (default 0, `>= 0`), `is_available` (default true).
 
 ## Security model
+- The publishable key is safe in the app bundle because it only identifies the `anon` role; real protection is server-side.
+- **Exposure**: the tables are visible through the Data API. **Grants**: `anon`/`authenticated` have `SELECT` only (no INSERT/UPDATE/DELETE). **RLS policies**: SELECT on `category`; SELECT on `products` only where `is_available = true`. No write policies exist.
+- Database password and secret/service-role keys are never used in the client or committed.
 
-- **Exposure**: `public.category` and `public.products` are exposed through the Supabase Data API.
-- **Grants**: `database/permissions.sql` revokes all privileges from `anon` and `authenticated`, then grants `SELECT` only on both tables.
-- **RLS policies**: `SELECT` on `category` uses `using (true)`; `SELECT` on `products` uses `using (is_available = true)`. No `INSERT`, `UPDATE`, or `DELETE` policies exist, so guest write requests (e.g., Postman `PATCH`) are denied.
-- A redacted Postman collection for verifying read endpoints and denied writes lives in `docs/campusstore.postman_collection.json`.
+## TypeScript models (normalized in the app)
+```ts
+type Category = { id: string; name: string; image: string };
+type Product  = { id: string; name: string; image: string; category_id: string; quantity: string; price: number };
+```
+DB numeric ids become strings; `price` is converted with `Number()`.
 
-## Live categories (A9 note)
+## Screen states
+Home: loading / error (incl. missing env) / empty / list. Category: loading / request error / category not found (unknown or non-numeric id) / valid empty / grid. Odd product counts get a layout-only spacer cell (not counted, not in the DB).
 
-Home fetches categories from Supabase (`from('category').select('id, name, image')`) using `utils/supabase.ts` (`EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY`, copy `.env.example` to `.env`). `CategoryScreen` still reads from local `src/data/*` (aligned with seeded IDs `1`–`5`) until A10 migrates products.
+## Test scenarios
+| # | Scenario | Expected |
+|---|----------|----------|
+| 1 | Open app with valid `.env` | Categories load from Supabase |
+| 2 | Blank `.env` | Readable configuration error, no crash |
+| 3 | Edit a category name/image in Supabase, reload Home | New data shown, no source edit |
+| 4 | Open each category | Only its products; count matches; odd counts keep equal-width cards |
+| 5 | Insert a product, reopen category | It appears |
+| 6 | Temporary category with 0 products | "Nothing stocked yet" |
+| 7 | `/category/999999` and `/category/abc` | "Category not found" |
+| 8 | Airplane mode | Request-error state (distinct from empty) |
+| 9 | Set `is_available=false` on a product | Disappears from the app; restore afterwards |
+| 10 | ADD, Back, tabs, search preview | Alert names the product; others unchanged |
+| 11 | Postman guest PATCH on products | Denied (401/403); row unchanged |
 
-## Screenshots
+Known limitation: placeholder images come from picsum.photos; if the network blocks them, cards show a letter fallback.
 
-Store captured device screenshots under `docs/`.
+## Evidence / screenshots
+Put redacted Postman evidence, query results and screenshots in `docs/` and link them here.
